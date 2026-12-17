@@ -19,19 +19,47 @@ a:hover,a:focus-visible{border-color:var(--accent)}
 .hz{font-size:2.4rem;color:var(--accent);font-family:"Noto Serif SC","Songti SC",serif}
 strong{display:block;font-size:1.15rem}
 span{color:var(--muted);font-size:.92rem}
+.lang{display:flex;justify-content:flex-end;gap:4px;margin-bottom:12px}
+.lang button{font:inherit;font-size:.85rem;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 </style>
 </head>
 <body>
 <main>
+<div class="lang" role="group" aria-label="Pilih bahasa / Choose language">
+<button type="button" data-lang="id" aria-pressed="true">🇮🇩 ID</button>
+<button type="button" data-lang="en" aria-pressed="false">🇬🇧 EN</button>
+</div>
 <h1>Menulis HSK</h1>
-<p>Pilih level untuk mulai latihan menulis hanzi.</p>
-<p class="note">Catatan: Disarankan untuk tetap belajar menulis langsung di atas kertas ya.</p>
+<p data-en="Choose a level to start practising hanzi writing.">Pilih level untuk mulai latihan menulis hanzi.</p>
+<p class="note" data-en="Note: We recommend that you also keep practising writing directly on paper.">Catatan: Disarankan untuk tetap belajar menulis langsung di atas kertas ya.</p>
 <ul>
-<li><a href="https://inisl.github.io/Pinyin-Pronunciation-Initials-Tones/"><div class="hz" lang="zh-CN">拼</div><div><strong>Pinyin Pronunciation: Initials &amp; Tones</strong><span>21 konsonan awal · 4 nada dan nada netral</span></div></a></li>
-<li><a href="https://inisl.github.io/Menulis-HSK1/"><div class="hz" lang="zh-CN">一</div><div><strong>HSK 1</strong><span>300 kosakata · 275 kalimat</span></div></a></li>
-<li><a href="https://inisl.github.io/Menulis-HSK2/"><div class="hz" lang="zh-CN">二</div><div><strong>HSK 2</strong><span>200 kosakata baru · 275 kalimat (HSK 1–2)</span></div></a></li>
-<li><a href="https://inisl.github.io/Menulis-HSK3/"><div class="hz" lang="zh-CN">三</div><div><strong>HSK 3</strong><span>500 kosakata baru · 275 kalimat (HSK 1–3)</span></div></a></li>
+<li><a href="https://inisl.github.io/Pinyin-Pronunciation-Initials-Tones/"><div class="hz" lang="zh-CN">拼</div><div><strong>Pinyin Pronunciation: Initials &amp; Tones</strong><span data-en="21 initial consonants · 4 tones and the neutral tone">21 konsonan awal · 4 nada dan nada netral</span></div></a></li>
+<li><a href="https://inisl.github.io/Menulis-HSK1/"><div class="hz" lang="zh-CN">一</div><div><strong>HSK 1</strong><span data-en="300 words · 275 sentences">300 kosakata · 275 kalimat</span></div></a></li>
+<li><a href="https://inisl.github.io/Menulis-HSK2/"><div class="hz" lang="zh-CN">二</div><div><strong>HSK 2</strong><span data-en="200 new words · 275 sentences (HSK 1–2)">200 kosakata baru · 275 kalimat (HSK 1–2)</span></div></a></li>
+<li><a href="https://inisl.github.io/Menulis-HSK3/"><div class="hz" lang="zh-CN">三</div><div><strong>HSK 3</strong><span data-en="500 new words · 275 sentences (HSK 1–3)">500 kosakata baru · 275 kalimat (HSK 1–3)</span></div></a></li>
 </ul>
 </main>
+<script>
+(function(){
+var items=[].slice.call(document.querySelectorAll('[data-en]'));
+items.forEach(function(el){el.dataset.id=el.textContent});
+var buttons=[].slice.call(document.querySelectorAll('.lang button'));
+function show(lang){
+  document.documentElement.lang=lang;
+  items.forEach(function(el){el.textContent=el.dataset[lang]});
+  buttons.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
+}
+var saved='id';
+try{saved=localStorage.getItem('menulis_hsk_lang')==='en'?'en':'id'}catch(e){}
+buttons.forEach(function(b){b.addEventListener('click',function(){
+  var lang=b.dataset.lang;
+  show(lang);
+  // simpan juga untuk HSK 1-4 supaya bahasanya ikut saat level dibuka
+  try{['menulis_hsk','hsk1','hsk2','hsk3','hsk4'].forEach(function(k){localStorage.setItem(k+'_lang',lang)})}catch(e){}
+})});
+show(saved);
+})();
+</script>
 </body>
 </html>
